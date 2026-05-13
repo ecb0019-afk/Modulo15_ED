@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+DIR="$(cd "$(dirname "$0")" && pwd)"
+command -v mvn >/dev/null 2>&1 && exec mvn "$@"
+MAVEN_DIR="$DIR/.maven/apache-maven"
+if [ ! -x "$MAVEN_DIR/bin/mvn" ]; then
+  mkdir -p "$DIR/.maven"
+  curl -L -o "$DIR/.maven/apache-maven.tar.gz" "https://archive.apache.org/dist/maven/maven-3/3.9.4/binaries/apache-maven-3.9.4-bin.tar.gz"
+  tar -xzf "$DIR/.maven/apache-maven.tar.gz" -C "$DIR/.maven"
+  mv "$DIR/.maven/apache-maven-3.9.4" "$MAVEN_DIR" 2>/dev/null || true
+fi
+exec "$MAVEN_DIR/bin/mvn" "$@"
